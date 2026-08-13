@@ -1,0 +1,72 @@
+# ==========================================
+# ROS 2 Build & Install Directories
+# ==========================================
+build/
+install/
+log/
+
+# ==========================================
+# Python Artifacts & Cache
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / Packaging
+.eggs/
+*.egg-info/
+dist/
+eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+
+# ==========================================
+# ROS 2 Bags & Log Files
+# ==========================================
+*.mcap
+*.db3
+rosbag2_*/
+*.log
+
+# ==========================================
+# Testing & Coverage Artifacts
+# ==========================================
+.pytest_cache/
+.coverage
+htmlcov/
+.gcov
+*.gcda
+*.gcno
+
+# ==========================================
+# Editor & OS Artifacts
+# ==========================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+*.swp
+*.swo
+*~

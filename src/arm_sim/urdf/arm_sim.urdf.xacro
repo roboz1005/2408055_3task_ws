@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  arm_sim.urdf.xacro
+
+  Source geometry (links/visuals/collisions/inertials) comes from the
+  WakifRajin/urdf-library arm_sim CAD export (arm_sim.urdf).  This file
+  wraps that geometry and adds everything needed to actually simulate
+  and plan for the arm:
+
+    * a fixed "tcp_link" (tool-centre-point) at the mid-point of the
+      two gripper fingers, used as the MoveIt end-effector / IK tip.
+    * a <ros2_control> block describing the hardware interfaces
+      (position command/state) for the 5 arm joints + the actuated
+      gripper joint.
+    * a <gazebo> block loading gz_ros2_control's system plugin so the
+      same ros2_control interfaces are driven by Gazebo Harmonic
+      physics instead of real hardware.
+
+  Naming note (see README/report): the vendor CAD export labels the
+  gripper actuation joint "Axis6", i.e. the assembly is nominally
+  "6-axis": 5 revolute arm joints (base/shoulder/elbow/wrist/roller)
+  plus the gripper open/close axis. gripper_joint2 is a <mimic> of
+  gripper_joint1 and is therefore not an independent DOF and is not
+  actuated directly by ros2_control; Gazebo Harmonic's DART physics
+  enforces the mimic constraint natively from the URDF <mimic> tag.
+-->
+<robot name="arm_sim" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="use_gazebo" default="true" />
+  <!-- Absolute path to the ros2_control controllers YAML, resolved and
+       passed in by the launch file (arm_sim_gazebo) at xacro-processing
+       time. Kept as a plain arg (not $(find ...)) so that arm_sim has no
+       build/runtime dependency on arm_sim_gazebo (that package depends on
+       arm_sim, not the other way around: a $(find arm_sim_gazebo) here
+       would create a dependency cycle). -->
+  <xacro:arg name="controllers_config" default="" />
+
+  <!-- ================================================================= -->
+  <!-- World anchor                                                       -->
+  <!-- ================================================================= -->
+  <!-- Physically anchor the robot to the simulation world. sdformat's
+       URDF -> SDF converter specially recognizes a link literally named
+       "world" and welds it to Gazebo's actual immovable world frame:
+       this is a real physics constraint, unlike a TF-only static
+       transform (which has zero effect on physics: without this, the
+       1.7 kg base_link just sits on the ground plane held down by
+       gravity/friction alone, free to slide or tip under any reaction
+       force from the joint servos). -->
+  <link name="world" />
+  <joint name="world_joint" type="fixed">
+    <parent link="world" />
+    <child link="base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+
+  <!-- ================================================================= -->
+  <!-- Links                                                              -->
+  <!-- ================================================================= -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="1.0442E-18 -3.8397E-18 0.03" rpy="0 0 0" />
+      <mass value="1.6962" />
+      <inertia ixx="0.004536" ixy="-4.4723E-19" ixz="7.3177E-20"
+               iyy="0.0045403" iyz="-1.3608E-19" izz="0.0080586" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/base_link.STL" /></geometry>
+      <material name="arm_grey"><color rgba="0.79216 0.81961 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/base_link.STL" /></geometry>
+    </collision>
+  </link>
+
+  <link name="link2">
+    <inertial>
+      <origin xyz="-0.0013242 -2.5266E-05 0.028196" rpy="0 0 0" />
+      <mass value="0.55122" />
+      <inertia ixx="0.0015705" ixy="-4.014E-06" ixz="5.5236E-05"
+               iyy="0.0017808" iyz="1.0539E-06" izz="0.0013118" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link2.STL" /></geometry>
+      <material name="arm_light"><color rgba="0.86667 0.9098 1 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link2.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="base_joint" type="revolute">
+    <origin xyz="0 0 0.078" rpy="0 0 -0.019078" />
+    <parent link="base_link" />
+    <child link="link2" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.57" upper="1.57" effort="300" velocity="3" />
+  </joint>
+
+  <link name="link3">
+    <inertial>
+      <origin xyz="6.6766E-06 -0.00034991 0.13252" rpy="0 0 0" />
+      <mass value="0.31459" />
+      <inertia ixx="0.0045719" ixy="6.499E-07" ixz="-1.1932E-07"
+               iyy="0.0045379" iyz="6.2533E-06" izz="7.6719E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link3.STL" /></geometry>
+      <material name="arm_grey"><color rgba="0.79216 0.81961 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link3.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="shoulder_joint" type="revolute">
+    <origin xyz="0.014997 0.00028616 0.067144" rpy="0 0 0" />
+    <parent link="link2" />
+    <child link="link3" />
+    <axis xyz="0.019077 -0.99982 0" />
+    <limit lower="-1.57" upper="1.57" effort="200" velocity="3" />
+  </joint>
+
+  <link name="link4">
+    <inertial>
+      <origin xyz="0 -0.0005 0.11492" rpy="0 0 0" />
+      <mass value="0.19742" />
+      <inertia ixx="0.001482" ixy="-1.8168E-21" ixz="3.965E-21"
+               iyy="0.0014901" iyz="7.6709E-20" izz="2.9301E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link4.STL" /></geometry>
+      <material name="arm_grey"><color rgba="0.79216 0.81961 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link4.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="elbow_joint" type="revolute">
+    <origin xyz="0 0 0.35" rpy="0.019078 1.5708 0" />
+    <parent link="link3" />
+    <child link="link4" />
+    <axis xyz="0 -1 0" />
+    <!-- Small negative slack below the CAD's nominal 0 lower bound so
+         floating-point noise from robot_state_publisher/Gazebo at the
+         "zero" pose (e.g. -7e-13) doesn't trip MoveIt's strict
+         CheckStartStateBounds adapter. -->
+    <limit lower="-0.02" upper="3.162" effort="200" velocity="3" />
+  </joint>
+
+  <link name="link5">
+    <inertial>
+      <origin xyz="-9.5387E-06 -0.00049991 0.063861" rpy="0 0 0" />
+      <mass value="0.22542" />
+      <inertia ixx="0.00056172" ixy="1.4841E-06" ixz="4.6152E-20"
+               iyy="0.00063947" iyz="-7.2242E-20" izz="0.00010213" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link5.STL" /></geometry>
+      <material name="arm_grey"><color rgba="0.79216 0.81961 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link5.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="wrist_joint" type="revolute">
+    <origin xyz="0 0 0.25654" rpy="1.5708 1.5517 1.5708" />
+    <parent link="link4" />
+    <child link="link5" />
+    <axis xyz="-0.019077 -0.99982 0" />
+    <limit lower="-0.02" upper="3.162" effort="200" velocity="3" />
+  </joint>
+
+  <link name="link6">
+    <inertial>
+      <origin xyz="-5.5511E-17 -2.6021E-18 0.0036393" rpy="0 0 0" />
+      <mass value="0.17113" />
+      <inertia ixx="0.00024193" ixy="-2.9599E-06" ixz="8.4614E-21"
+               iyy="8.6859E-05" iyz="1.1435E-19" izz="0.00026021" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link6.STL" /></geometry>
+      <material name="arm_grey"><color rgba="0.79216 0.81961 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link6.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="roller_joint" type="revolute">
+    <origin xyz="0 -0.00049991 0.18293" rpy="0 0 0" />
+    <parent link="link5" />
+    <child link="link6" />
+    <axis xyz="0 0 -1" />
+    <limit lower="-0.02" upper="3.162" effort="200" velocity="3" />
+  </joint>
+
+  <link name="link7">
+    <inertial>
+      <origin xyz="-0.00041481 -0.02174 0.088764" rpy="0 0 0" />
+      <mass value="0.16747" />
+      <inertia ixx="0.00027682" ixy="-1.1382E-08" ixz="-7.605E-07"
+               iyy="0.00027622" iyz="-3.9857E-05" izz="4.5256E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link7.STL" /></geometry>
+      <material name="arm_grey"><color rgba="0.79216 0.81961 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link7.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="gripper_joint1" type="prismatic">
+    <origin xyz="0 0 0.029647" rpy="0 0 0" />
+    <parent link="link6" />
+    <child link="link7" />
+    <axis xyz="-0.019077 -0.99982 0" />
+    <limit lower="-0.005" upper="0.055" effort="100" velocity="3" />
+  </joint>
+
+  <link name="link8">
+    <inertial>
+      <origin xyz="0.00041481 0.02174 0.088764" rpy="0 0 0" />
+      <mass value="0.16747" />
+      <inertia ixx="0.00027682" ixy="-1.1382E-08" ixz="7.605E-07"
+               iyy="0.00027622" iyz="3.9857E-05" izz="4.5256E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link8.STL" /></geometry>
+      <material name="arm_grey"><color rgba="0.79216 0.81961 0.93333 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><mesh filename="package://arm_sim/meshes/link8.STL" /></geometry>
+    </collision>
+  </link>
+
+  <joint name="gripper_joint2" type="prismatic">
+    <origin xyz="0 0 0.029647" rpy="0 0 0" />
+    <parent link="link6" />
+    <child link="link8" />
+    <axis xyz="-0.019077 -0.99982 0" />
+    <limit lower="-0.055" upper="0.005" effort="100" velocity="3" />
+    <mimic joint="gripper_joint1" multiplier="-1" offset="0" />
+  </joint>
+
+  <!-- Tool-centre-point: mid-point between the two finger meshes, used
+       as the MoveIt IK tip / end-effector link for the "gripper" group
+       and as the object-attach link for pick-and-place. Offset is an
+       approximation based on the finger mesh length in the CAD export
+       (~0.0888 m) plus the gripper base offset (0.029647 m). -->
+  <link name="tcp_link" />
+  <joint name="tcp_joint" type="fixed">
+    <parent link="link6" />
+    <child link="tcp_link" />
+    <origin xyz="0 -0.02 0.15" rpy="0 0 0" />
+  </joint>
+
+  <!-- ================================================================= -->
+  <!-- ros2_control                                                       -->
+  <!-- ================================================================= -->
+  <ros2_control name="arm_sim_system" type="system">
+    <hardware>
+      <xacro:if value="$(arg use_gazebo)">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="$(arg use_gazebo)">
+        <plugin>mock_components/GenericSystem</plugin>
+      </xacro:unless>
+    </hardware>
+    <joint name="base_joint">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="shoulder_joint">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="elbow_joint">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="wrist_joint">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="roller_joint">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <joint name="gripper_joint1">
+      <command_interface name="position" />
+      <state_interface name="position" />
+      <state_interface name="velocity" />
+    </joint>
+    <!-- gripper_joint2 is a <mimic> of gripper_joint1 (see above). It is
+         intentionally NOT listed here: Gazebo Harmonic's DART physics
+         enforces the mimic constraint directly from the URDF <mimic>
+         tag, so it does not need its own ros2_control interface. -->
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_config)</parameters>
+      <robot_param>robot_description</robot_param>
+      <robot_param_node>robot_state_publisher</robot_param_node>
+      <!-- gz_ros2_control's built-in position servo is P-only (no
+           damping term), so a large gain overshoots and oscillates
+           ("jumping"). 200.0 was far too aggressive; this is a much
+           more conservative starting point: raise a little if the
+           arm still droops under gravity, but stay well under ~30. -->
+      <position_proportional_gain>5.0</position_proportional_gain>
+    </plugin>
+  </gazebo>
+
+</robot>

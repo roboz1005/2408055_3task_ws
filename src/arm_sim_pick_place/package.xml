@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>arm_sim_pick_place</name>
+  <version>1.0.0</version>
+  <description>
+    Bonus-1/2/3: Python (moveit_py) automation of the 3-stage
+    pre-grasp / grasp / place motion sequence for Task 3, including
+    planning-scene collision objects, object attach-to-end-effector,
+    and a static obstacle for collision-aware planning.
+  </description>
+  <maintainer email="TODO@email.com">TODO</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>moveit_py</exec_depend>
+  <exec_depend>moveit_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>shape_msgs</exec_depend>
+  <exec_depend>arm_sim_moveit_config</exec_depend>
+  <exec_depend>arm_sim_gazebo</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

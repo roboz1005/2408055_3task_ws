@@ -1,0 +1,28 @@
+# Poses/dimensions for the pick object, drop zone, and static obstacle.
+# All poses are in the "world" frame, which is coincident with
+# base_link (see the fixed virtual_joint in arm_sim_moveit_config).
+#
+# These numbers are mirrored by hand into
+# arm_sim_gazebo/worlds/pick_place.world (Gazebo SDF models) AND read
+# here by arm_sim_pick_place/scene_setup.py (MoveIt CollisionObjects),
+# so this file is the single source of truth -- change it here first,
+# then update the world file to match.
+
+pick_object:
+  type: box
+  size: [0.04, 0.04, 0.04]     # x, y, z (m)
+  pose: [0.35, 0.20, 0.02, 0, 0, 0]   # x y z r p y
+
+drop_zone:
+  type: box
+  size: [0.12, 0.12, 0.005]
+  pose: [0.30, -0.25, 0.0025, 0, 0, 0]
+
+obstacle:
+  type: box
+  size: [0.05, 0.35, 0.30]
+  pose: [0.30, -0.02, 0.15, 0, 0, 0]
+
+pregrasp_offset_z: 0.15    # approach height above the object, in metres
+grasp_offset_z: 0.025      # descend depth for the grasp pose
+place_offset_z: 0.15       # approach height above the drop zone

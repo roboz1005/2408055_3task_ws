@@ -1,0 +1,7 @@
+initial_positions:
+  base_joint: 0.0
+  shoulder_joint: 0.0
+  elbow_joint: 0.3
+  wrist_joint: 1.2
+  roller_joint: 0.0
+  gripper_joint1: 0.05

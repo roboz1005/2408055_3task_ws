@@ -1,0 +1,26 @@
+services:
+  arm_sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: arm-sim-task3:latest
+    container_name: arm_sim_task3
+    ports:
+      # Browse to http://localhost:6080/vnc.html to see Gazebo + RViz
+      # (MotionPlanning panel). Works the same on Linux, Windows
+      # (Docker Desktop / WSL2), and macOS - no host X server or GPU
+      # passthrough needed.
+      - "6080:6080"
+    environment:
+      - ROS_DOMAIN_ID=0
+    stdin_open: true
+    tty: true
+    command: ["ros2", "launch", "arm_sim_gazebo", "pick_place_sim.launch.py"]
+
+    # ------------------------------------------------------------------
+    # OPTIONAL, native-Linux-with-Docker-Engine only (not Docker Desktop):
+    # if you're on plain Linux and want host-network ROS 2 topic access
+    # from outside the container (e.g. to run pick_place_node from your
+    # host instead of `docker exec`), uncomment below.
+    # ------------------------------------------------------------------
+    # network_mode: host

@@ -1,0 +1,54 @@
+# Shared controller_manager configuration for arm_sim.
+#
+# This one file is used in two contexts:
+#   1. Loaded by the gz_ros2_control plugin (see arm_sim.urdf.xacro) when
+#      the robot is spawned in Gazebo Harmonic - the "hardware" behind
+#      these interfaces is then real physics.
+#   2. Loaded directly by a controller_manager node started with
+#      mock_components/GenericSystem (arm_sim_moveit_config/launch/demo.launch.py)
+#      for a Gazebo-free MoveIt planning demo.
+#
+# Either way, MoveIt talks to the exact same controller names/types via
+# moveit_controllers.yaml, so the planning + execution pipeline is
+# identical in both modes.
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+    gripper_controller:
+      type: position_controllers/GripperActionController
+
+arm_controller:
+  ros__parameters:
+    joints:
+      - base_joint
+      - shoulder_joint
+      - elbow_joint
+      - wrist_joint
+      - roller_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: false
+    action_monitor_rate: 20.0
+    constraints:
+      goal_time: 2.0
+      stopped_velocity_tolerance: 0.05
+
+gripper_controller:
+  ros__parameters:
+    joint: gripper_joint1
+    action_monitor_rate: 20.0
+    goal_tolerance: 0.005
+    max_effort: 50.0
+    allow_stalling: true
+    stall_velocity_threshold: 0.001
+    stall_timeout: 1.0
