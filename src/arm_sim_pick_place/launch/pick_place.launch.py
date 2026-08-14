@@ -43,12 +43,6 @@ def generate_launch_description():
         executable="pick_place_node",
         output="screen",
         parameters=[
-            moveit_config.robot_description,
-            moveit_config.robot_description_semantic,
-            moveit_config.robot_description_kinematics,
-            moveit_config.joint_limits,
-            moveit_config.planning_pipelines,
-            moveit_config.trajectory_execution,
             moveit_config.to_dict(),
             {"use_sim_time": True},
             {"start_state_max_bounds_error": 0.05},

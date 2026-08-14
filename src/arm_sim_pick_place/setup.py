@@ -26,6 +26,7 @@ setup(
     entry_points={
         "console_scripts": [
             "pick_place_node = arm_sim_pick_place.pick_place_node:main",
+            "publish_scene_objects = arm_sim_pick_place.publish_scene_objects:main",
         ],
     },
 )
