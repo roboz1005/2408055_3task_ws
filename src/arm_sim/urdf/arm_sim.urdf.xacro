@@ -328,10 +328,12 @@
       <robot_param_node>robot_state_publisher</robot_param_node>
       <!-- gz_ros2_control's built-in position servo is P-only (no
            damping term), so a large gain overshoots and oscillates
-           ("jumping"). 200.0 was far too aggressive; this is a much
-           more conservative starting point: raise a little if the
-           arm still droops under gravity, but stay well under ~30. -->
-      <position_proportional_gain>5.0</position_proportional_gain>
+           ("jumping"). 200.0 was far too aggressive, but 5.0 wasn't
+           enough to hold the elbow/wrist against gravity (they sagged
+           all the way down to the joint's hard stop). Step up
+           moderately; if this still sags, try ~30-40 next, but watch
+           closely for oscillation returning above ~50. -->
+      <position_proportional_gain>.1</position_proportional_gain>
     </plugin>
   </gazebo>
 

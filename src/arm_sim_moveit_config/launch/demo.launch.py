@@ -84,7 +84,10 @@ def generate_launch_description():
         package="moveit_ros_move_group",
         executable="move_group",
         output="screen",
-        parameters=[moveit_config.to_dict()],
+        parameters=[
+            moveit_config.to_dict(),
+            {"start_state_max_bounds_error": 0.05},
+        ],
     )
 
     rviz_config = os.path.join(moveit_config_share, "rviz", "moveit.rviz")

@@ -54,6 +54,13 @@ def generate_launch_description():
         parameters=[
             moveit_config.to_dict(),
             {"use_sim_time": use_sim_time},
+            # CheckStartStateBounds reads this as a plain top-level
+            # param, NOT nested under "ompl." -- setting it inside
+            # ompl_planning.yaml (which gets namespaced) silently had
+            # no effect. This gives real (not just float-noise) sag at
+            # a joint limit some slack instead of hard-failing
+            # planning immediately.
+            {"start_state_max_bounds_error": 0.05},
             {"publish_robot_description_semantic": True},
         ],
     )

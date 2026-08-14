@@ -20,6 +20,5 @@ moveit_simple_controller_manager:
     default: true
     joints:
       - gripper_joint1
-    parallel: true
 
 moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager

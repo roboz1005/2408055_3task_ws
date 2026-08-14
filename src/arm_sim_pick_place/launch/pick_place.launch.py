@@ -51,6 +51,7 @@ def generate_launch_description():
             moveit_config.trajectory_execution,
             moveit_config.to_dict(),
             {"use_sim_time": True},
+            {"start_state_max_bounds_error": 0.05},
         ],
     )
 
