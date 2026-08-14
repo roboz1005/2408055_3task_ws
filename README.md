@@ -15,6 +15,8 @@ GPU passthrough required.
 > and is fully covered by the manual RViz path documented below,
 > which is now the primary supported way to run this task.
 
+** Click below for the video ** 
+[![2408055_3task_ws](https://img.youtube.com/vi/wOW9UZKeNo8/maxresdefault.jpg)](https://www.youtube.com/watch?v=wOW9UZKeNo8)
 ## Packages in this workspace
 
 | Package | Type | What it does |
